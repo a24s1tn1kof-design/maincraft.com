@@ -24,6 +24,7 @@
     background: #3fa9f5; color: #06263d;
     border: none; border-radius: 12px;
     font-size: 17px; font-weight: 800; cursor: pointer;
+    transition: .15s;
   }
   .btn:active { transform: scale(.98); }
   .btn:disabled { background: #2a2f3a; color: #6b7280; cursor: wait; }
@@ -40,12 +41,6 @@
     background: #1e232c; padding: 1px 6px; border-radius: 5px;
     font-size: 13px; color: #ffd54f;
   }
-  .warn {
-    background: rgba(255,138,138,.08);
-    border: 1px solid rgba(255,138,138,.3);
-    border-radius: 10px; padding: 12px 14px;
-    font-size: 13px; color: #ffb4b4; margin-bottom: 16px;
-  }
   .feat { font-size: 13px; color: #b6bec9; }
   .feat b { color: #6ee7a8; }
 </style>
@@ -55,11 +50,6 @@
 
   <h1>🧱 AF Block Finder</h1>
   <div class="sub">Аддон для Minecraft Bedrock — меню <code>/af</code> и поиск блоков с координатами</div>
-
-  <div class="warn">
-    ⚠️ <b>Важно:</b> это обычный Behavior Pack. Он показывает <b>координаты</b> и ставит <b>waypoint</b> на локатор.
-    <b>Обводки сквозь стены не будет</b> — Script API Bedrock не умеет рисовать 3D-рамки.
-  </div>
 
   <div class="card">
     <button class="btn" id="dl">⬇️ Скачать .mcaddon</button>
@@ -73,18 +63,18 @@
       <b>✅</b> Выбор блока: Верстак, Печь, Сундук, Наковальня, Стол зачарований, Маяк, Обсидиан, руды<br>
       <b>✅</b> Выбор расстояния: 10 / 20 / 30 / 50 блоков<br>
       <b>✅</b> Поиск ближайшего блока и вывод координат в чат<br>
-      <b>✅</b> Waypoint на локаторе (галочка с направлением)<br>
-      <b>❌</b> Обводка сквозь стены — невозможно в аддоне
+      <b>✅</b> Waypoint на локаторе (галочка с направлением)
     </div>
   </div>
 
   <div class="card">
     <h2>Как установить на телефон</h2>
     <ol>
-      <li>Нажми «Скачать .mcaddon» — файл сохранится.</li>
-      <li>Открой файл в проводнике (или через Minecraft → Импорт).</li>
+      <li>Нажми «Скачать .mcaddon» — файл сохранится (браузер может добавить <code>.zip</code>).</li>
+      <li>В файловом менеджере переименуй: убери <code>.zip</code>, оставь <code>AF_Block_Finder.mcaddon</code>.</li>
+      <li>Открой файл — Minecraft импортирует пакет.</li>
       <li>В мире включи <b>Behavior Pack</b>.</li>
-      <li>Включи <b>Экспериментальные функции</b> → <b>Beta APIs</b>.</li>
+      <li>Включи <b>Эксперименты → Beta APIs</b>.</li>
       <li>Запусти мир, напиши в чат <code>/af</code>.</li>
     </ol>
   </div>
@@ -92,8 +82,7 @@
   <div class="card">
     <h2>Требования</h2>
     <div class="feat">
-      Minecraft Bedrock <b>1.21.90+</b> (для LocatorBar waypoint).<br>
-      Если версия старее — координаты в чате будут работать, waypoint нет.
+      Minecraft Bedrock <b>1.21.90+</b> и включённые <b>Beta APIs</b>.
     </div>
   </div>
 
@@ -238,7 +227,7 @@ const MANIFEST = {
   ]
 };
 
-const MAIN_JS = `import { world, system } from "@minecraft/server";
+const MAIN_JS = `import { world, system, CustomCommandPermissionLevel } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 
 const BLOCKS = [
@@ -347,22 +336,26 @@ function doSearch(player, block, dist) {
       if (player.locatorBar && typeof player.locatorBar.addWaypoint === "function") {
         player.locatorBar.addWaypoint(wp);
         player.sendMessage("§bМетка добавлена на локатор.");
-      } else {
-        player.sendMessage("§7Waypoint недоступен в этой версии.");
       }
-    } catch (e) {
-      player.sendMessage("§7Waypoint недоступен: " + e.message);
-    }
+    } catch (e) {}
   }, 1);
 }
 
-world.beforeEvents.chatSend.subscribe(ev => {
-  const msg = ev.message.trim().toLowerCase();
-  if (msg === "/af") {
-    ev.cancel = true;
-    const player = ev.sender;
-    system.run(() => openBlockMenu(player));
-  }
+// ===== Официальная регистрация команды /af =====
+system.beforeEvents.startup.subscribe(init => {
+  init.customCommandRegistry.registerCommand(
+    {
+      name: "af:af",
+      description: "Открыть меню поиска блоков",
+      permissionLevel: CustomCommandPermissionLevel.Any
+    },
+    origin => {
+      const player = origin.sourceEntity;
+      if (player) {
+        system.run(() => openBlockMenu(player));
+      }
+    }
+  );
 });
 
 world.afterEvents.playerSpawn.subscribe(ev => {
@@ -382,7 +375,6 @@ btn.addEventListener("click", () => {
   statusEl.textContent = "Собираю .mcaddon...";
 
   try {
-    // ВАЖНО: правильная структура — behavior_packs/<папка>/...
     const files = [
       { name: "behavior_packs/af_block_finder/manifest.json", data: utf8(JSON.stringify(MANIFEST, null, 2)) },
       { name: "behavior_packs/af_block_finder/scripts/main.js", data: utf8(MAIN_JS) }
