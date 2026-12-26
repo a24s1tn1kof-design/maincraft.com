@@ -24,7 +24,6 @@
     background: #3fa9f5; color: #06263d;
     border: none; border-radius: 12px;
     font-size: 17px; font-weight: 800; cursor: pointer;
-    transition: .15s;
   }
   .btn:active { transform: scale(.98); }
   .btn:disabled { background: #2a2f3a; color: #6b7280; cursor: wait; }
@@ -59,7 +58,7 @@
 
   <div class="warn">
     ⚠️ <b>Важно:</b> это обычный Behavior Pack. Он показывает <b>координаты</b> и ставит <b>waypoint</b> на локатор.
-    <b>Обводки сквозь стены не будет</b> — Script API Bedrock не умеет рисовать 3D-рамки. Для рамки нужен чит-инжектор (LeviLauncher), его я не пишу.
+    <b>Обводки сквозь стены не будет</b> — Script API Bedrock не умеет рисовать 3D-рамки.
   </div>
 
   <div class="card">
@@ -71,7 +70,7 @@
     <h2>Что умеет аддон</h2>
     <div class="feat">
       <b>✅</b> Команда <code>/af</code> открывает меню<br>
-      <b>✅</b> Выбор блока: Верстак, Печь, Сундук, Наковальня, Стол зачарований, Маяк, Обсидиан, Алмазная/Золотая/Железная руда<br>
+      <b>✅</b> Выбор блока: Верстак, Печь, Сундук, Наковальня, Стол зачарований, Маяк, Обсидиан, руды<br>
       <b>✅</b> Выбор расстояния: 10 / 20 / 30 / 50 блоков<br>
       <b>✅</b> Поиск ближайшего блока и вывод координат в чат<br>
       <b>✅</b> Waypoint на локаторе (галочка с направлением)<br>
@@ -84,7 +83,7 @@
     <ol>
       <li>Нажми «Скачать .mcaddon» — файл сохранится.</li>
       <li>Открой файл в проводнике (или через Minecraft → Импорт).</li>
-      <li>В мире включи <b>Behavior Pack</b> (Настройки мира → Ресурсы/Поведение).</li>
+      <li>В мире включи <b>Behavior Pack</b>.</li>
       <li>Включи <b>Экспериментальные функции</b> → <b>Beta APIs</b>.</li>
       <li>Запусти мир, напиши в чат <code>/af</code>.</li>
     </ol>
@@ -100,8 +99,114 @@
 
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>
+/* ============================================================
+   МИНИ-ZIPPER БЕЗ ВНЕШНИХ ЗАВИСИМОСТЕЙ
+   ============================================================ */
+
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) {
+      c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    }
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+
+function crc32(bytes) {
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < bytes.length; i++) {
+    c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+  }
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+
+function utf8(str) {
+  return new TextEncoder().encode(str);
+}
+
+function makeZip(files) {
+  const chunks = [];
+  const central = [];
+  let offset = 0;
+
+  const now = new Date();
+  const dosTime = ((now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1)) & 0xFFFF;
+  const dosDate = (((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate()) & 0xFFFF;
+
+  for (const f of files) {
+    const nameBytes = utf8(f.name);
+    const data = f.data;
+    const crc = crc32(data);
+    const size = data.length;
+
+    const lh = new Uint8Array(30 + nameBytes.length);
+    const lv = new DataView(lh.buffer);
+    lv.setUint32(0, 0x04034b50, true);
+    lv.setUint16(4, 20, true);
+    lv.setUint16(6, 0x0800, true);
+    lv.setUint16(8, 0, true);
+    lv.setUint16(10, dosTime, true);
+    lv.setUint16(12, dosDate, true);
+    lv.setUint32(14, crc, true);
+    lv.setUint32(18, size, true);
+    lv.setUint32(22, size, true);
+    lv.setUint16(26, nameBytes.length, true);
+    lv.setUint16(28, 0, true);
+    lh.set(nameBytes, 30);
+
+    chunks.push(lh, data);
+
+    const ch = new Uint8Array(46 + nameBytes.length);
+    const cv = new DataView(ch.buffer);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true);
+    cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0x0800, true);
+    cv.setUint16(10, 0, true);
+    cv.setUint16(12, dosTime, true);
+    cv.setUint16(14, dosDate, true);
+    cv.setUint32(16, crc, true);
+    cv.setUint32(20, size, true);
+    cv.setUint32(24, size, true);
+    cv.setUint16(28, nameBytes.length, true);
+    cv.setUint16(30, 0, true);
+    cv.setUint16(32, 0, true);
+    cv.setUint16(34, 0, true);
+    cv.setUint16(36, 0, true);
+    cv.setUint32(38, 0, true);
+    cv.setUint32(42, offset, true);
+    ch.set(nameBytes, 46);
+
+    central.push(ch);
+    offset += lh.length + data.length;
+  }
+
+  const cdSize = central.reduce((s, c) => s + c.length, 0);
+  const eocd = new Uint8Array(22);
+  const ev = new DataView(eocd.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(4, 0, true);
+  ev.setUint16(6, 0, true);
+  ev.setUint16(8, files.length, true);
+  ev.setUint16(10, files.length, true);
+  ev.setUint32(12, cdSize, true);
+  ev.setUint32(16, offset, true);
+  ev.setUint16(20, 0, true);
+
+  const total = offset + cdSize + eocd.length;
+  const out = new Uint8Array(total);
+  let p = 0;
+  for (const c of chunks) { out.set(c, p); p += c.length; }
+  for (const c of central) { out.set(c, p); p += c.length; }
+  out.set(eocd, p);
+
+  return out;
+}
+
 /* ================= ФАЙЛЫ АДДОНА ================= */
 
 const MANIFEST = {
@@ -134,9 +239,8 @@ const MANIFEST = {
 };
 
 const MAIN_JS = `import { world, system } from "@minecraft/server";
-import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
+import { ActionFormData } from "@minecraft/server-ui";
 
-// ===== Список блоков =====
 const BLOCKS = [
   { id: "minecraft:crafting_table", name: "Верстак" },
   { id: "minecraft:furnace",        name: "Печь" },
@@ -152,7 +256,6 @@ const BLOCKS = [
 
 const DISTANCES = [10, 20, 30, 50];
 
-// ===== Поиск ближайшего блока =====
 function findNearestBlock(player, blockId, maxDist) {
   const dim = player.dimension;
   const origin = player.location;
@@ -163,15 +266,14 @@ function findNearestBlock(player, blockId, maxDist) {
   let best = null;
   let bestDist = Infinity;
 
-  // сканируем куб вокруг игрока
   for (let dx = -maxDist; dx <= maxDist; dx++) {
     for (let dy = -maxDist; dy <= maxDist; dy++) {
       for (let dz = -maxDist; dz <= maxDist; dz++) {
-        const x = ox + dx, y = oy + dy, z = oz + dz;
         const d2 = dx*dx + dy*dy + dz*dz;
         if (d2 > maxDist*maxDist) continue;
         if (d2 >= bestDist) continue;
 
+        const x = ox + dx, y = oy + dy, z = oz + dz;
         let block;
         try {
           block = dim.getBlock({ x, y, z });
@@ -190,7 +292,6 @@ function findNearestBlock(player, blockId, maxDist) {
   return best ? { pos: best, dist: Math.sqrt(bestDist) } : null;
 }
 
-// ===== Меню выбора блока =====
 function openBlockMenu(player) {
   const form = new ActionFormData()
     .title("§l§bAF Block Finder")
@@ -205,7 +306,6 @@ function openBlockMenu(player) {
   }).catch(() => {});
 }
 
-// ===== Меню выбора расстояния =====
 function openDistanceMenu(player, block) {
   const form = new ActionFormData()
     .title("§l§bРасстояние")
@@ -220,7 +320,6 @@ function openDistanceMenu(player, block) {
   }).catch(() => {});
 }
 
-// ===== Поиск и вывод =====
 function doSearch(player, block, dist) {
   player.sendMessage("§7Ищу §e" + block.name + "§7 в радиусе §e" + dist + "§7...");
 
@@ -239,7 +338,6 @@ function doSearch(player, block, dist) {
     player.sendMessage("§aКоординаты: §fX=" + p.x + " Y=" + p.y + " Z=" + p.z);
     player.sendMessage("§aРасстояние: §f" + d + " блоков");
 
-    // Waypoint на локатор (если API доступен)
     try {
       const wp = {
         label: block.name,
@@ -258,7 +356,6 @@ function doSearch(player, block, dist) {
   }, 1);
 }
 
-// ===== Команда /af =====
 world.beforeEvents.chatSend.subscribe(ev => {
   const msg = ev.message.trim().toLowerCase();
   if (msg === "/af") {
@@ -274,35 +371,35 @@ world.afterEvents.playerSpawn.subscribe(ev => {
 });
 `;
 
-/* ================= СБОРКА ZIP ================= */
-
-function buildZip() {
-  const zip = new JSZip();
-  zip.file("manifest.json", JSON.stringify(MANIFEST, null, 2));
-  zip.folder("scripts").file("main.js", MAIN_JS);
-  return zip;
-}
+/* ================= КНОПКА ================= */
 
 const btn = document.getElementById("dl");
 const statusEl = document.getElementById("status");
 
-btn.addEventListener("click", async () => {
+btn.addEventListener("click", () => {
   btn.disabled = true;
   statusEl.className = "status";
   statusEl.textContent = "Собираю .mcaddon...";
 
   try {
-    const zip = buildZip();
-    const blob = await zip.generateAsync({ type: "blob", mimeType: "application/zip" });
+    // ВАЖНО: правильная структура — behavior_packs/<папка>/...
+    const files = [
+      { name: "behavior_packs/af_block_finder/manifest.json", data: utf8(JSON.stringify(MANIFEST, null, 2)) },
+      { name: "behavior_packs/af_block_finder/scripts/main.js", data: utf8(MAIN_JS) }
+    ];
 
+    const zipBytes = makeZip(files);
+    const blob = new Blob([zipBytes], { type: "application/zip" });
     const url = URL.createObjectURL(blob);
+
     const a = document.createElement("a");
     a.href = url;
     a.download = "AF_Block_Finder.mcaddon";
     document.body.appendChild(a);
     a.click();
     a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 2000);
+
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
 
     statusEl.className = "status ok";
     statusEl.textContent = "✅ Готово! Файл AF_Block_Finder.mcaddon скачан.";
