@@ -43,6 +43,12 @@
   }
   .feat { font-size: 13px; color: #b6bec9; }
   .feat b { color: #6ee7a8; }
+  .warnbox {
+    background: rgba(255,213,79,.08);
+    border: 1px solid rgba(255,213,79,.3);
+    border-radius: 10px; padding: 12px 14px;
+    font-size: 13px; color: #ffe08a; margin-bottom: 16px;
+  }
 </style>
 </head>
 <body>
@@ -50,6 +56,11 @@
 
   <h1>🧱 AF Block Finder</h1>
   <div class="sub">Аддон для Minecraft Bedrock — меню <code>/af</code> и поиск блоков с координатами</div>
+
+  <div class="warnbox">
+    ⚠️ <b>Обязательно:</b> в мире должен быть включён <b>Beta APIs</b> (Настройки → Эксперименты).
+    Иначе скрипт не запустится и команды не будет.
+  </div>
 
   <div class="card">
     <button class="btn" id="dl">⬇️ Скачать .mcaddon</button>
@@ -59,7 +70,7 @@
   <div class="card">
     <h2>Что умеет аддон</h2>
     <div class="feat">
-      <b>✅</b> Команда <code>/af</code> открывает меню<br>
+      <b>✅</b> Команда <code>/af</code> (или <code>/af:af</code>) открывает меню<br>
       <b>✅</b> Выбор блока: Верстак, Печь, Сундук, Наковальня, Стол зачарований, Маяк, Обсидиан, руды<br>
       <b>✅</b> Выбор расстояния: 10 / 20 / 30 / 50 блоков<br>
       <b>✅</b> Поиск ближайшего блока и вывод координат в чат<br>
@@ -77,6 +88,16 @@
       <li>Включи <b>Эксперименты → Beta APIs</b>.</li>
       <li>Запусти мир, напиши в чат <code>/af</code>.</li>
     </ol>
+  </div>
+
+  <div class="card">
+    <h2>Если команда всё равно не работает</h2>
+    <div class="feat">
+      1. Проверь, есть ли в чате при входе сообщение <b>«AF Block Finder загружен»</b>. Нет — скрипт не запущен.<br>
+      2. Настройки мира → Пакеты поведения → убедись, что пакет в <b>активных</b>.<br>
+      3. Настройки мира → Эксперименты → <b>Beta APIs</b> включён.<br>
+      4. Настройки → <b>Журнал контента</b> → проверь, есть ли <code>AF SCRIPT LOADED</code>.
+    </div>
   </div>
 
   <div class="card">
@@ -204,21 +225,21 @@ const MANIFEST = {
     name: "AF Block Finder",
     description: "/af меню: поиск блоков, координаты, waypoint",
     uuid: "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-    version: [1, 0, 0],
+    version: [1, 0, 1],
     min_engine_version: [1, 21, 90]
   },
   modules: [
     {
       type: "data",
       uuid: "b2c3d4e5-f6a7-8901-bcde-f12345678901",
-      version: [1, 0, 0]
+      version: [1, 0, 1]
     },
     {
       type: "script",
       language: "javascript",
       uuid: "c3d4e5f6-a7b8-9012-cdef-123456789012",
       entry: "scripts/main.js",
-      version: [1, 0, 0]
+      version: [1, 0, 1]
     }
   ],
   dependencies: [
@@ -229,6 +250,8 @@ const MANIFEST = {
 
 const MAIN_JS = `import { world, system, CustomCommandPermissionLevel } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
+
+console.warn("AF SCRIPT LOADED");
 
 const BLOCKS = [
   { id: "minecraft:crafting_table", name: "Верстак" },
@@ -341,21 +364,25 @@ function doSearch(player, block, dist) {
   }, 1);
 }
 
-// ===== Официальная регистрация команды /af =====
 system.beforeEvents.startup.subscribe(init => {
-  init.customCommandRegistry.registerCommand(
-    {
-      name: "af:af",
-      description: "Открыть меню поиска блоков",
-      permissionLevel: CustomCommandPermissionLevel.Any
-    },
-    origin => {
-      const player = origin.sourceEntity;
-      if (player) {
-        system.run(() => openBlockMenu(player));
+  try {
+    init.customCommandRegistry.registerCommand(
+      {
+        name: "af:af",
+        description: "Открыть меню поиска блоков",
+        permissionLevel: CustomCommandPermissionLevel.Any
+      },
+      origin => {
+        const player = origin.sourceEntity;
+        if (player) {
+          system.run(() => openBlockMenu(player));
+        }
       }
-    }
-  );
+    );
+    console.warn("AF COMMAND REGISTERED");
+  } catch (e) {
+    console.warn("AF REGISTER ERROR: " + e.message);
+  }
 });
 
 world.afterEvents.playerSpawn.subscribe(ev => {
