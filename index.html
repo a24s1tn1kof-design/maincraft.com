@@ -24,7 +24,6 @@
     background: #3fa9f5; color: #06263d;
     border: none; border-radius: 12px;
     font-size: 17px; font-weight: 800; cursor: pointer;
-    transition: .15s;
   }
   .btn:active { transform: scale(.98); }
   .btn:disabled { background: #2a2f3a; color: #6b7280; cursor: wait; }
@@ -43,24 +42,13 @@
   }
   .feat { font-size: 13px; color: #b6bec9; }
   .feat b { color: #6ee7a8; }
-  .warnbox {
-    background: rgba(255,213,79,.08);
-    border: 1px solid rgba(255,213,79,.3);
-    border-radius: 10px; padding: 12px 14px;
-    font-size: 13px; color: #ffe08a; margin-bottom: 16px;
-  }
 </style>
 </head>
 <body>
 <div class="wrap">
 
   <h1>🧱 AF Block Finder</h1>
-  <div class="sub">Аддон для Minecraft Bedrock — меню <code>/af</code> и поиск блоков с координатами</div>
-
-  <div class="warnbox">
-    ⚠️ <b>Обязательно:</b> в мире должен быть включён <b>Beta APIs</b> (Настройки → Эксперименты).
-    Иначе скрипт не запустится и команды не будет.
-  </div>
+  <div class="sub">Аддон для Minecraft Bedrock — меню поиска блоков по жесту <b>прыжок + присед</b></div>
 
   <div class="card">
     <button class="btn" id="dl">⬇️ Скачать .mcaddon</button>
@@ -68,42 +56,45 @@
   </div>
 
   <div class="card">
-    <h2>Что умеет аддон</h2>
+    <h2>Как открыть меню</h2>
     <div class="feat">
-      <b>✅</b> Команда <code>/af</code> (или <code>/af:af</code>) открывает меню<br>
-      <b>✅</b> Выбор блока: Верстак, Печь, Сундук, Наковальня, Стол зачарований, Маяк, Обсидиан, руды<br>
-      <b>✅</b> Выбор расстояния: 10 / 20 / 30 / 50 блоков<br>
-      <b>✅</b> Поиск ближайшего блока и вывод координат в чат<br>
-      <b>✅</b> Waypoint на локаторе (галочка с направлением)
+      <b>1.</b> Прыгни (пробел / кнопка прыжка)<br>
+      <b>2.</b> В течение <b>1 секунды</b> присядь (Shift / кнопка приседа)<br>
+      <b>3.</b> Откроется меню выбора блока<br>
+      <b>4.</b> Выбери блок → выбери расстояние → получи координаты и метку
     </div>
   </div>
 
   <div class="card">
-    <h2>Как установить на телефон</h2>
+    <h2>Что умеет аддон</h2>
+    <div class="feat">
+      <b>✅</b> Меню по жесту прыжок + присед<br>
+      <b>✅</b> Блоки: Верстак, Печь, Сундук, Наковальня, Стол зачарований, Маяк, Обсидиан, руды<br>
+      <b>✅</b> Расстояние: 10 / 20 / 30 / 50 блоков<br>
+      <b>✅</b> Координаты в чат<br>
+      <b>✅</b> Waypoint на локаторе
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Установка</h2>
     <ol>
-      <li>Нажми «Скачать .mcaddon» — файл сохранится (браузер может добавить <code>.zip</code>).</li>
-      <li>В файловом менеджере переименуй: убери <code>.zip</code>, оставь <code>AF_Block_Finder.mcaddon</code>.</li>
-      <li>Открой файл — Minecraft импортирует пакет.</li>
+      <li>Нажми «Скачать .mcaddon».</li>
+      <li>Убери <code>.zip</code> из имени файла, если браузер его добавил.</li>
+      <li>Открой файл — Minecraft импортирует.</li>
       <li>В мире включи <b>Behavior Pack</b>.</li>
       <li>Включи <b>Эксперименты → Beta APIs</b>.</li>
-      <li>Запусти мир, напиши в чат <code>/af</code>.</li>
+      <li>Зайди в мир → прыгни → присядь → меню откроется.</li>
     </ol>
   </div>
 
   <div class="card">
-    <h2>Если команда всё равно не работает</h2>
+    <h2>Если меню не открывается</h2>
     <div class="feat">
-      1. Проверь, есть ли в чате при входе сообщение <b>«AF Block Finder загружен»</b>. Нет — скрипт не запущен.<br>
-      2. Настройки мира → Пакеты поведения → убедись, что пакет в <b>активных</b>.<br>
-      3. Настройки мира → Эксперименты → <b>Beta APIs</b> включён.<br>
-      4. Настройки → <b>Журнал контента</b> → проверь, есть ли <code>AF SCRIPT LOADED</code>.
-    </div>
-  </div>
-
-  <div class="card">
-    <h2>Требования</h2>
-    <div class="feat">
-      Minecraft Bedrock <b>1.21.90+</b> и включённые <b>Beta APIs</b>.
+      При входе в мир в чате должно быть <b>«AF Block Finder загружен»</b>. Если нет — скрипт не запущен:<br>
+      • Beta APIs не включён<br>
+      • Пакет не в активных<br>
+      • Старый пакет мешает (удали его полностью и создай новый мир)
     </div>
   </div>
 
@@ -223,23 +214,23 @@ const MANIFEST = {
   format_version: 2,
   header: {
     name: "AF Block Finder",
-    description: "/af меню: поиск блоков, координаты, waypoint",
+    description: "Меню поиска блоков по жесту прыжок + присед",
     uuid: "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-    version: [1, 0, 1],
+    version: [1, 0, 2],
     min_engine_version: [1, 21, 90]
   },
   modules: [
     {
       type: "data",
       uuid: "b2c3d4e5-f6a7-8901-bcde-f12345678901",
-      version: [1, 0, 1]
+      version: [1, 0, 2]
     },
     {
       type: "script",
       language: "javascript",
       uuid: "c3d4e5f6-a7b8-9012-cdef-123456789012",
       entry: "scripts/main.js",
-      version: [1, 0, 1]
+      version: [1, 0, 2]
     }
   ],
   dependencies: [
@@ -248,10 +239,10 @@ const MANIFEST = {
   ]
 };
 
-const MAIN_JS = `import { world, system, CustomCommandPermissionLevel } from "@minecraft/server";
+const MAIN_JS = `import { world, system } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 
-console.warn("AF SCRIPT LOADED");
+console.warn("AF SCRIPT LOADED (gesture mode)");
 
 const BLOCKS = [
   { id: "minecraft:crafting_table", name: "Верстак" },
@@ -267,6 +258,10 @@ const BLOCKS = [
 ];
 
 const DISTANCES = [10, 20, 30, 50];
+
+// ===== Состояние жеста =====
+let lastJumpTime = {};
+let menuOpen = false;
 
 function findNearestBlock(player, blockId, maxDist) {
   const dim = player.dimension;
@@ -305,6 +300,9 @@ function findNearestBlock(player, blockId, maxDist) {
 }
 
 function openBlockMenu(player) {
+  if (menuOpen) return;
+  menuOpen = true;
+
   const form = new ActionFormData()
     .title("§l§bAF Block Finder")
     .body("Выбери блок для поиска:");
@@ -312,10 +310,11 @@ function openBlockMenu(player) {
   BLOCKS.forEach(b => form.button(b.name));
 
   form.show(player).then(res => {
+    menuOpen = false;
     if (res.canceled) return;
     const chosen = BLOCKS[res.selection];
     openDistanceMenu(player, chosen);
-  }).catch(() => {});
+  }).catch(() => { menuOpen = false; });
 }
 
 function openDistanceMenu(player, block) {
@@ -364,30 +363,49 @@ function doSearch(player, block, dist) {
   }, 1);
 }
 
-system.beforeEvents.startup.subscribe(init => {
-  try {
-    init.customCommandRegistry.registerCommand(
-      {
-        name: "af:af",
-        description: "Открыть меню поиска блоков",
-        permissionLevel: CustomCommandPermissionLevel.Any
-      },
-      origin => {
-        const player = origin.sourceEntity;
-        if (player) {
-          system.run(() => openBlockMenu(player));
-        }
-      }
-    );
-    console.warn("AF COMMAND REGISTERED");
-  } catch (e) {
-    console.warn("AF REGISTER ERROR: " + e.message);
+// ===== ЖЕСТ: ПРЫЖОК → ПРИСЕД =====
+// Событие прыжка
+world.afterEvents.playerJump.subscribe(ev => {
+  const player = ev.player;
+  lastJumpTime[player.id] = Date.now();
+});
+
+// Событие приседа (изменение состояния Sneak)
+world.afterEvents.playerSneakToggle.subscribe(ev => {
+  const player = ev.player;
+  if (!ev.isSneaking) return; // только когда присел
+
+  const jt = lastJumpTime[player.id];
+  if (!jt) return;
+
+  const dt = Date.now() - jt;
+  if (dt <= 1200) {
+    lastJumpTime[player.id] = 0;
+    system.run(() => openBlockMenu(player));
   }
 });
 
+// Альтернатива: проверка через интервал (на случай если событий нет в версии)
+let lastSneak = {};
+system.runInterval(() => {
+  for (const player of world.getPlayers()) {
+    const sneaking = player.isSneaking;
+    const prev = lastSneak[player.id] || false;
+
+    if (sneaking && !prev) {
+      const jt = lastJumpTime[player.id];
+      if (jt && Date.now() - jt <= 1200) {
+        lastJumpTime[player.id] = 0;
+        system.run(() => openBlockMenu(player));
+      }
+    }
+    lastSneak[player.id] = sneaking;
+  }
+}, 4);
+
 world.afterEvents.playerSpawn.subscribe(ev => {
   if (!ev.initialSpawn) return;
-  ev.player.sendMessage("§bAF Block Finder §7загружен. Напиши §e/af§7, чтобы открыть меню.");
+  ev.player.sendMessage("§bAF Block Finder §7загружен. §eПрыгни + присядь§7, чтобы открыть меню.");
 });
 `;
 
