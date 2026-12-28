@@ -48,7 +48,7 @@
 <div class="wrap">
 
   <h1>🧱 AF Block Finder</h1>
-  <div class="sub">Аддон для Minecraft Bedrock — меню поиска блоков по жесту <b>прыжок + присед</b></div>
+  <div class="sub">Аддон для Minecraft Bedrock — меню поиска блоков по жесту <b>прыжок + присед</b> и команде <code>/af</code></div>
 
   <div class="card">
     <button class="btn" id="dl">⬇️ Скачать .mcaddon</button>
@@ -56,23 +56,22 @@
   </div>
 
   <div class="card">
-    <h2>Как открыть меню</h2>
+    <h2>Что изменено в этой версии</h2>
     <div class="feat">
-      <b>1.</b> Прыгни (пробел / кнопка прыжка)<br>
-      <b>2.</b> В течение <b>1 секунды</b> присядь (Shift / кнопка приседа)<br>
-      <b>3.</b> Откроется меню выбора блока<br>
-      <b>4.</b> Выбери блок → выбери расстояние → получи координаты и метку
+      <b>✅</b> Зависимости: <code>@minecraft/server 2.4.0</code> и <code>@minecraft/server-ui 2.4.0</code> (под 1.21.130.1)<br>
+      <b>✅</b> Версия пакета: <code>1.0.3</code> (не конфликтует со старым)<br>
+      <b>✅</b> Жест: прыжок → присед (в течение 1.2 сек)<br>
+      <b>✅</b> Команда <code>/af</code> / <code>/af:af</code> (если заработает регистрация)<br>
+      <b>✅</b> Сообщение в чат при загрузке скрипта
     </div>
   </div>
 
   <div class="card">
-    <h2>Что умеет аддон</h2>
+    <h2>Как открыть меню</h2>
     <div class="feat">
-      <b>✅</b> Меню по жесту прыжок + присед<br>
-      <b>✅</b> Блоки: Верстак, Печь, Сундук, Наковальня, Стол зачарований, Маяк, Обсидиан, руды<br>
-      <b>✅</b> Расстояние: 10 / 20 / 30 / 50 блоков<br>
-      <b>✅</b> Координаты в чат<br>
-      <b>✅</b> Waypoint на локаторе
+      <b>Жест:</b> прыгни → в течение 1.2 секунды присядь → откроется меню.<br>
+      <b>Команда:</b> <code>/af</code> или <code>/af:af</code>.<br>
+      <b>Признак работы скрипта:</b> при входе в мир в чате будет «AF Block Finder загружен».
     </div>
   </div>
 
@@ -83,18 +82,18 @@
       <li>Убери <code>.zip</code> из имени файла, если браузер его добавил.</li>
       <li>Открой файл — Minecraft импортирует.</li>
       <li>В мире включи <b>Behavior Pack</b>.</li>
-      <li>Включи <b>Эксперименты → Beta APIs</b>.</li>
-      <li>Зайди в мир → прыгни → присядь → меню откроется.</li>
+      <li>Включи <b>Эксперименты → API / Beta APIs</b>.</li>
+      <li>Зайди в мир → должно появиться сообщение в чате.</li>
     </ol>
   </div>
 
   <div class="card">
-    <h2>Если меню не открывается</h2>
+    <h2>Если сообщения всё равно нет</h2>
     <div class="feat">
-      При входе в мир в чате должно быть <b>«AF Block Finder загружен»</b>. Если нет — скрипт не запущен:<br>
-      • Beta APIs не включён<br>
-      • Пакет не в активных<br>
-      • Старый пакет мешает (удали его полностью и создай новый мир)
+      • Проверь, что переключатель <b>API / Beta APIs</b> включён<br>
+      • Убедись, что пакет в <b>активных</b>, а не только в «доступных»<br>
+      • Полностью удали старую папку <code>af_block_finder</code> и создай <b>новый мир</b><br>
+      • Если не помогло — попробуй версию зависимости <code>"beta"</code> вместо <code>"2.4.0"</code>
     </div>
   </div>
 
@@ -214,35 +213,35 @@ const MANIFEST = {
   format_version: 2,
   header: {
     name: "AF Block Finder",
-    description: "Меню поиска блоков по жесту прыжок + присед",
+    description: "Меню поиска блоков: прыжок + присед, команда /af",
     uuid: "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-    version: [1, 0, 2],
-    min_engine_version: [1, 21, 90]
+    version: [1, 0, 3],
+    min_engine_version: [1, 21, 130]
   },
   modules: [
     {
       type: "data",
       uuid: "b2c3d4e5-f6a7-8901-bcde-f12345678901",
-      version: [1, 0, 2]
+      version: [1, 0, 3]
     },
     {
       type: "script",
       language: "javascript",
       uuid: "c3d4e5f6-a7b8-9012-cdef-123456789012",
       entry: "scripts/main.js",
-      version: [1, 0, 2]
+      version: [1, 0, 3]
     }
   ],
   dependencies: [
-    { module_name: "@minecraft/server", version: "2.0.0" },
-    { module_name: "@minecraft/server-ui", version: "2.0.0" }
+    { module_name: "@minecraft/server", version: "2.4.0" },
+    { module_name: "@minecraft/server-ui", version: "2.4.0" }
   ]
 };
 
-const MAIN_JS = `import { world, system } from "@minecraft/server";
+const MAIN_JS = `import { world, system, CustomCommandPermissionLevel } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 
-console.warn("AF SCRIPT LOADED (gesture mode)");
+console.warn("AF SCRIPT LOADED (v1.0.3)");
 
 const BLOCKS = [
   { id: "minecraft:crafting_table", name: "Верстак" },
@@ -259,9 +258,9 @@ const BLOCKS = [
 
 const DISTANCES = [10, 20, 30, 50];
 
-// ===== Состояние жеста =====
 let lastJumpTime = {};
 let menuOpen = false;
+let lastSneak = {};
 
 function findNearestBlock(player, blockId, maxDist) {
   const dim = player.dimension;
@@ -363,35 +362,48 @@ function doSearch(player, block, dist) {
   }, 1);
 }
 
-// ===== ЖЕСТ: ПРЫЖОК → ПРИСЕД =====
-// Событие прыжка
-world.afterEvents.playerJump.subscribe(ev => {
-  const player = ev.player;
-  lastJumpTime[player.id] = Date.now();
-});
-
-// Событие приседа (изменение состояния Sneak)
-world.afterEvents.playerSneakToggle.subscribe(ev => {
-  const player = ev.player;
-  if (!ev.isSneaking) return; // только когда присел
-
-  const jt = lastJumpTime[player.id];
-  if (!jt) return;
-
-  const dt = Date.now() - jt;
-  if (dt <= 1200) {
-    lastJumpTime[player.id] = 0;
-    system.run(() => openBlockMenu(player));
+// ===== Команда /af =====
+system.beforeEvents.startup.subscribe(init => {
+  try {
+    init.customCommandRegistry.registerCommand(
+      {
+        name: "af:af",
+        description: "Открыть меню поиска блоков",
+        permissionLevel: CustomCommandPermissionLevel.Any
+      },
+      origin => {
+        const player = origin.sourceEntity;
+        if (player) {
+          system.run(() => openBlockMenu(player));
+        }
+      }
+    );
+    console.warn("AF COMMAND REGISTERED");
+  } catch (e) {
+    console.warn("AF REGISTER ERROR: " + e.message);
   }
 });
 
-// Альтернатива: проверка через интервал (на случай если событий нет в версии)
-let lastSneak = {};
+// ===== ЖЕСТ: ПРЫЖОК → ПРИСЕД =====
+world.afterEvents.playerJump.subscribe(ev => {
+  lastJumpTime[ev.player.id] = Date.now();
+});
+
+world.afterEvents.playerSneakToggle.subscribe(ev => {
+  if (!ev.isSneaking) return;
+  const jt = lastJumpTime[ev.player.id];
+  if (!jt) return;
+  if (Date.now() - jt <= 1200) {
+    lastJumpTime[ev.player.id] = 0;
+    system.run(() => openBlockMenu(ev.player));
+  }
+});
+
+// Запасной вариант через интервал
 system.runInterval(() => {
   for (const player of world.getPlayers()) {
     const sneaking = player.isSneaking;
     const prev = lastSneak[player.id] || false;
-
     if (sneaking && !prev) {
       const jt = lastJumpTime[player.id];
       if (jt && Date.now() - jt <= 1200) {
@@ -405,7 +417,7 @@ system.runInterval(() => {
 
 world.afterEvents.playerSpawn.subscribe(ev => {
   if (!ev.initialSpawn) return;
-  ev.player.sendMessage("§bAF Block Finder §7загружен. §eПрыгни + присядь§7, чтобы открыть меню.");
+  ev.player.sendMessage("§bAF Block Finder §7загружен. §eПрыгни + присядь§7 или напиши §e/af§7.");
 });
 `;
 
