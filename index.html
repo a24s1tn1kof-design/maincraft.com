@@ -48,7 +48,7 @@
 <div class="wrap">
 
   <h1>🧱 AF Block Finder</h1>
-  <div class="sub">Аддон для Minecraft Bedrock — меню поиска блоков по жесту <b>прыжок + присед</b> и команде <code>/af</code></div>
+  <div class="sub">Аддон для Minecraft Bedrock — меню поиска блоков (прыжок + присед, /af)</div>
 
   <div class="card">
     <button class="btn" id="dl">⬇️ Скачать .mcaddon</button>
@@ -56,22 +56,14 @@
   </div>
 
   <div class="card">
-    <h2>Что изменено в этой версии</h2>
+    <h2>Что изменено в v1.0.4</h2>
     <div class="feat">
-      <b>✅</b> Зависимости: <code>@minecraft/server 2.4.0</code> и <code>@minecraft/server-ui 2.4.0</code> (под 1.21.130.1)<br>
-      <b>✅</b> Версия пакета: <code>1.0.3</code> (не конфликтует со старым)<br>
-      <b>✅</b> Жест: прыжок → присед (в течение 1.2 сек)<br>
-      <b>✅</b> Команда <code>/af</code> / <code>/af:af</code> (если заработает регистрация)<br>
+      <b>✅</b> Зависимости: <code>@minecraft/server 2.3.0</code> (стабильная для 1.21.130)<br>
+      <b>✅</b> <code>@minecraft/server-ui 2.0.0</code><br>
+      <b>✅</b> Версия пакета: <code>1.0.4</code><br>
+      <b>✅</b> Жест: прыжок → присед<br>
+      <b>✅</b> Команда <code>/af</code> / <code>/af:af</code><br>
       <b>✅</b> Сообщение в чат при загрузке скрипта
-    </div>
-  </div>
-
-  <div class="card">
-    <h2>Как открыть меню</h2>
-    <div class="feat">
-      <b>Жест:</b> прыгни → в течение 1.2 секунды присядь → откроется меню.<br>
-      <b>Команда:</b> <code>/af</code> или <code>/af:af</code>.<br>
-      <b>Признак работы скрипта:</b> при входе в мир в чате будет «AF Block Finder загружен».
     </div>
   </div>
 
@@ -79,11 +71,12 @@
     <h2>Установка</h2>
     <ol>
       <li>Нажми «Скачать .mcaddon».</li>
-      <li>Убери <code>.zip</code> из имени файла, если браузер его добавил.</li>
-      <li>Открой файл — Minecraft импортирует.</li>
-      <li>В мире включи <b>Behavior Pack</b>.</li>
-      <li>Включи <b>Эксперименты → API / Beta APIs</b>.</li>
-      <li>Зайди в мир → должно появиться сообщение в чате.</li>
+      <li>Убери <code>.zip</code> из имени файла, если браузер добавил.</li>
+      <li><b>Удали старые папки</b> <code>AFBlockFin</code> и <code>AFBlockFin(2)</code> в файловом менеджере.</li>
+      <li>Импортируй новый <code>.mcaddon</code>.</li>
+      <li><b>Создай новый мир</b> для тестирования.</li>
+      <li>Включи <b>Behavior Pack</b> и <b>Эксперименты → API / Beta APIs</b>.</li>
+      <li>Зайди в мир — проверь сообщение в чате.</li>
     </ol>
   </div>
 
@@ -91,9 +84,10 @@
     <h2>Если сообщения всё равно нет</h2>
     <div class="feat">
       • Проверь, что переключатель <b>API / Beta APIs</b> включён<br>
-      • Убедись, что пакет в <b>активных</b>, а не только в «доступных»<br>
-      • Полностью удали старую папку <code>af_block_finder</code> и создай <b>новый мир</b><br>
-      • Если не помогло — попробуй версию зависимости <code>"beta"</code> вместо <code>"2.4.0"</code>
+      • Убедись, что пакет в <b>активных</b><br>
+      • Удали все старые копии пакета<br>
+      • Создай <b>новый мир</b><br>
+      • Если не помогло — попробуй версию зависимости <code>"beta"</code>
     </div>
   </div>
 
@@ -215,33 +209,33 @@ const MANIFEST = {
     name: "AF Block Finder",
     description: "Меню поиска блоков: прыжок + присед, команда /af",
     uuid: "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-    version: [1, 0, 3],
+    version: [1, 0, 4],
     min_engine_version: [1, 21, 130]
   },
   modules: [
     {
       type: "data",
       uuid: "b2c3d4e5-f6a7-8901-bcde-f12345678901",
-      version: [1, 0, 3]
+      version: [1, 0, 4]
     },
     {
       type: "script",
       language: "javascript",
       uuid: "c3d4e5f6-a7b8-9012-cdef-123456789012",
       entry: "scripts/main.js",
-      version: [1, 0, 3]
+      version: [1, 0, 4]
     }
   ],
   dependencies: [
-    { module_name: "@minecraft/server", version: "2.4.0" },
-    { module_name: "@minecraft/server-ui", version: "2.4.0" }
+    { module_name: "@minecraft/server", version: "2.3.0" },
+    { module_name: "@minecraft/server-ui", version: "2.0.0" }
   ]
 };
 
 const MAIN_JS = `import { world, system, CustomCommandPermissionLevel } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 
-console.warn("AF SCRIPT LOADED (v1.0.3)");
+console.warn("AF SCRIPT LOADED (v1.0.4)");
 
 const BLOCKS = [
   { id: "minecraft:crafting_table", name: "Верстак" },
